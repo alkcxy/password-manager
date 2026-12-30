@@ -4,7 +4,7 @@ Self-hosted Rails password manager — credentials never leave the user's own se
 
 ## Stack
 
-Ruby 3.3.11, Rails 8, Mongoid (MongoDB ODM), Turbo + Stimulus, importmap-rails, Puma. Tests via Minitest, Capybara + Selenium for system tests.
+Ruby 3.3.14, Rails 8, Mongoid (MongoDB ODM), Turbo + Stimulus, importmap-rails, Puma. Tests via Minitest, Capybara + Selenium for system tests.
 
 ## Running everything through Docker
 

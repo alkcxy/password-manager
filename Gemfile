@@ -1,7 +1,7 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.3.11'
+ruby '3.3.14'
 
 gem 'rails', '~> 8.0'
 gem 'puma', '~> 8.0'

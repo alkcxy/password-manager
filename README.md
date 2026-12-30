@@ -66,7 +66,7 @@ Run everything directly on the machine. Useful when Docker is unavailable or res
 sudo apt-get install -y libyaml-dev
 ```
 
-### 1. Install Ruby 3.3.11 via `mise`
+### 1. Install Ruby 3.3.14 via `mise`
 
 [`mise`](https://mise.jdx.dev) is a per-user version manager (no root, single binary) — the Ruby equivalent of `uv` for Python.
 
@@ -78,11 +78,11 @@ source ~/.bashrc
 # Use precompiled Ruby (no compiler needed)
 mise settings ruby.compile=false
 
-# Install Ruby 3.3.11 and pin it to this project
+# Install Ruby 3.3.14 and pin it to this project
 cd /path/to/password-manager
-mise use ruby@3.3.11   # creates .mise.toml (gitignored)
+mise use ruby@3.3.14   # creates .mise.toml (gitignored)
 
-ruby --version   # → ruby 3.3.11
+ruby --version   # → ruby 3.3.14
 ```
 
 ### 2. Install MongoDB 7.0
