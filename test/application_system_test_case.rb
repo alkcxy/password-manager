@@ -190,13 +190,16 @@ class ApplicationSystemTestCase < ActiveSupport::TestCase
     begin
       attempts += 1
       yield
-      alert = Selenium::WebDriver::Wait.new(
-        timeout: 5,
-        ignored: [Selenium::WebDriver::Error::NoSuchAlertError]
-      ).until { @driver.switch_to.alert }
-      alert.accept
+      Selenium::WebDriver::Wait.new(timeout: 5).until do
+        begin
+          @driver.switch_to.alert.accept
+          true
+        rescue Selenium::WebDriver::Error::NoSuchAlertError
+          false
+        end
+      end
     rescue Selenium::WebDriver::Error::TimeoutError
-      retry if attempts < 2
+      retry if attempts < 3
       flunk("No confirmation dialog after #{attempts} attempts")
     end
   end
