@@ -1,4 +1,4 @@
-FROM arm64v8/ruby:3.3.14-slim
+FROM arm64v8/ruby:4.1.0-slim
 LABEL Alessio Caradossi <alkcxy@gmail.com>
 ENV RAILS_ENV production
 RUN mkdir /password-manager
