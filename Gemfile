@@ -29,6 +29,5 @@ group :development do
 end
 
 group :test do
-  gem 'capybara'
   gem 'selenium-webdriver', '~> 4.45'
 end

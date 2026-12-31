@@ -44,7 +44,7 @@ class UsersTest < ApplicationSystemTestCase
     extra = User.create!(name: "To Delete", email: "del@example.com",
                          password: "password123", password_confirmation: "password123")
     visit users_url
-    page.accept_confirm do
+    accept_confirm do
       find('[aria-label="Cancella"]', match: :first).click
     end
 

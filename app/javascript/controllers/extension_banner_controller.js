@@ -13,6 +13,8 @@ export default class extends Controller {
       this.element.remove()
       return
     }
+    this._onExtensionInstalled = () => this.element.remove()
+    window.addEventListener("pm-ext-installed", this._onExtensionInstalled)
     this._timer = setTimeout(() => {
       if (this.element.isConnected) this.element.style.display = ''
     }, WAIT_MS)
@@ -20,6 +22,7 @@ export default class extends Controller {
 
   disconnect() {
     clearTimeout(this._timer)
+    window.removeEventListener("pm-ext-installed", this._onExtensionInstalled)
   }
 
   dismiss() {

@@ -44,7 +44,7 @@ class CredentialsTest < ApplicationSystemTestCase
 
   test "destroying a Credential" do
     visit credentials_url
-    page.accept_confirm do
+    accept_confirm do
       find('[aria-label="Cancella"]', match: :first).click
     end
 
@@ -53,19 +53,19 @@ class CredentialsTest < ApplicationSystemTestCase
 
   test "copy username from index writes correct value to clipboard" do
     visit credentials_url
-    page.execute_script(<<~JS)
+    execute_script(<<~JS)
       window._clipboard = [];
       navigator.clipboard = { writeText: t => { window._clipboard.push(t); return Promise.resolve(); } };
     JS
 
     find('[aria-label="Copia username"]', match: :first).click
 
-    assert_equal @credential.username, page.evaluate_script('window._clipboard[0]')
+    assert_equal @credential.username, clipboard_value
   end
 
   test "copy username button shows checkmark feedback then reverts" do
     visit credentials_url
-    page.execute_script(<<~JS)
+    execute_script(<<~JS)
       navigator.clipboard = { writeText: () => Promise.resolve() };
     JS
 
@@ -78,7 +78,7 @@ class CredentialsTest < ApplicationSystemTestCase
 
   test "copy password from index writes correct value to clipboard without revealing it" do
     visit credentials_url
-    page.execute_script(<<~JS)
+    execute_script(<<~JS)
       window._clipboard = [];
       navigator.clipboard = { writeText: t => { window._clipboard.push(t); return Promise.resolve(); } };
     JS
@@ -86,20 +86,20 @@ class CredentialsTest < ApplicationSystemTestCase
     find('[aria-label="Copia password"]', match: :first).click
     assert_selector '[aria-label="Copia password"] i.bi-clipboard-check', match: :first
 
-    assert_equal "secret", page.evaluate_script('window._clipboard[0]')
+    assert_equal "secret", clipboard_value
     assert_no_text "secret"
   end
 
   test "copy username from show view writes correct value to clipboard" do
     visit credential_url(@credential)
-    page.execute_script(<<~JS)
+    execute_script(<<~JS)
       window._clipboard = [];
       navigator.clipboard = { writeText: t => { window._clipboard.push(t); return Promise.resolve(); } };
     JS
 
     find('[aria-label="Copia username"]').click
 
-    assert_equal @credential.username, page.evaluate_script('window._clipboard[0]')
+    assert_equal @credential.username, clipboard_value
   end
 
   test "edit form shows decrypted password and preserves it when saved without changes" do
@@ -110,18 +110,18 @@ class CredentialsTest < ApplicationSystemTestCase
     find('[type="submit"]').click
     assert_text "Credential was successfully updated"
 
-    page.execute_script(<<~JS)
+    execute_script(<<~JS)
       window._clipboard = [];
       navigator.clipboard = { writeText: t => { window._clipboard.push(t); return Promise.resolve(); } };
     JS
     find('[aria-label="Copia password"]').click
     assert_selector '[aria-label="Copia password"] i.bi-clipboard-check'
-    assert_equal "secret", page.evaluate_script('window._clipboard[0]')
+    assert_equal "secret", clipboard_value
   end
 
   test "copy password from show view writes correct value to clipboard without revealing it" do
     visit credential_url(@credential)
-    page.execute_script(<<~JS)
+    execute_script(<<~JS)
       window._clipboard = [];
       navigator.clipboard = { writeText: t => { window._clipboard.push(t); return Promise.resolve(); } };
     JS
@@ -129,13 +129,13 @@ class CredentialsTest < ApplicationSystemTestCase
     find('[aria-label="Copia password"]').click
     assert_selector '[aria-label="Copia password"] i.bi-clipboard-check'
 
-    assert_equal "secret", page.evaluate_script('window._clipboard[0]')
+    assert_equal "secret", clipboard_value
     assert_no_text "secret"
   end
 
   test "copy password shows error icon when fetch fails from index" do
     visit credentials_url
-    page.execute_script(<<~JS)
+    execute_script(<<~JS)
       window.fetch = () => Promise.reject(new Error('network error'))
     JS
 
@@ -146,7 +146,7 @@ class CredentialsTest < ApplicationSystemTestCase
 
   test "copy password shows error icon when fetch fails from show view" do
     visit credential_url(@credential)
-    page.execute_script(<<~JS)
+    execute_script(<<~JS)
       window.fetch = () => Promise.reject(new Error('network error'))
     JS
 
@@ -157,35 +157,35 @@ class CredentialsTest < ApplicationSystemTestCase
 
   test "password field is masked by default in edit form" do
     visit edit_credential_url(@credential)
-    assert_equal "password", find("#credential_password")[:type]
+    assert_equal "password", find("#credential_password").attribute("type")
   end
 
   test "toggle button reveals and re-masks password in edit form" do
     visit edit_credential_url(@credential)
     find('[aria-label="Mostra/nascondi password"]').click
-    assert_equal "text", find("#credential_password")[:type]
+    assert_equal "text", find("#credential_password").attribute("type")
 
     find('[aria-label="Mostra/nascondi password"]').click
-    assert_equal "password", find("#credential_password")[:type]
+    assert_equal "password", find("#credential_password").attribute("type")
   end
 
   # ===== Issue #50: Bootstrap Icons =====
 
   test "copy url from index writes correct value to clipboard" do
     visit credentials_url
-    page.execute_script(<<~JS)
+    execute_script(<<~JS)
       window._clipboard = [];
       navigator.clipboard = { writeText: t => { window._clipboard.push(t); return Promise.resolve(); } };
     JS
 
     find('[aria-label="Copia url"]', match: :first).click
 
-    assert_equal @credential.url, page.evaluate_script('window._clipboard[0]')
+    assert_equal @credential.url, clipboard_value
   end
 
   test "clipboard icon shows bi-clipboard-check on copy then reverts to bi-clipboard" do
     visit credentials_url
-    page.execute_script(<<~JS)
+    execute_script(<<~JS)
       navigator.clipboard = { writeText: () => Promise.resolve() };
     JS
 
@@ -240,7 +240,7 @@ class CredentialsTest < ApplicationSystemTestCase
     Credential.create!(name: "At Sign", username: "u", password: "p@ssw0rd",
                        url: "https://x.com", note: "", user: @user)
     visit credentials_url
-    page.execute_script(<<~JS)
+    execute_script(<<~JS)
       window._clipboard = [];
       navigator.clipboard = { writeText: t => { window._clipboard.push(t); return Promise.resolve(); } };
     JS
@@ -248,6 +248,6 @@ class CredentialsTest < ApplicationSystemTestCase
       find('[aria-label="Copia password"]').click
       assert_selector '[aria-label="Copia password"] i.bi-clipboard-check'
     end
-    assert_equal "p@ssw0rd", page.evaluate_script('window._clipboard[0]')
+    assert_equal "p@ssw0rd", clipboard_value
   end
 end
