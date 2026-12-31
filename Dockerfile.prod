@@ -1,10 +1,17 @@
-FROM ruby:3.3.14-slim
-LABEL Alessio Caradossi <alkcxy@gmail.com>
-ENV RAILS_ENV production
-RUN mkdir /password-manager
+ARG RUBY_VERSION=3.3.14
+FROM ruby:${RUBY_VERSION}-slim AS build
+ENV RAILS_ENV=production
 WORKDIR /password-manager
-RUN apt-get update && apt-get upgrade -y && apt-get install -y -qq build-essential ca-certificates libyaml-dev --fix-missing --no-install-recommends
-COPY . /password-manager
-RUN bundle config set without 'development test' && bundle install
-RUN SECRET_KEY_BASE=dummy MONGODB_HOST=localhost MONGODB_DATABASE=dummy MONGODB_ROOT_PASSWORD=dummy rails assets:precompile
-RUN apt-get remove -y -qq build-essential && apt-get -y -qq autoremove && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y -qq build-essential ca-certificates libyaml-dev --fix-missing --no-install-recommends && rm -rf /var/lib/apt/lists/*
+COPY Gemfile Gemfile.lock ./
+RUN bundle config set without 'development test' && bundle install && rm -rf /usr/local/bundle/cache
+COPY . .
+RUN SECRET_KEY_BASE=dummy MONGODB_HOST=localhost MONGODB_DATABASE=dummy MONGODB_ROOT_PASSWORD=dummy rails assets:precompile && rm -rf tmp/cache
+
+FROM ruby:${RUBY_VERSION}-slim AS runtime
+LABEL Alessio Caradossi <alkcxy@gmail.com>
+ENV RAILS_ENV=production
+WORKDIR /password-manager
+RUN apt-get update && apt-get install -y -qq ca-certificates libyaml-0-2 --fix-missing --no-install-recommends && rm -rf /var/lib/apt/lists/*
+COPY --from=build /usr/local/bundle /usr/local/bundle
+COPY --from=build /password-manager /password-manager
