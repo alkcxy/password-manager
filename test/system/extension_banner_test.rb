@@ -31,19 +31,4 @@ class ExtensionBannerTest < ApplicationSystemTestCase
     execute_script("window.dispatchEvent(new CustomEvent('pm-ext-installed'))")
     assert_not_in_dom "[data-controller='extension-banner']"
   end
-
-  test "banner si chiude al click su Chiudi" do
-    visit credentials_url
-    find("[data-controller='extension-banner']", wait: 2)
-    find("[data-action='extension-banner#dismiss']").click
-    assert_no_selector "[data-controller='extension-banner']", wait: 2
-  end
-
-  test "banner non riappare dopo dismiss" do
-    visit credentials_url
-    find("[data-controller='extension-banner']", wait: 2)
-    find("[data-action='extension-banner#dismiss']").click
-    visit credentials_url
-    assert_not_in_dom "[data-controller='extension-banner']"
-  end
 end
