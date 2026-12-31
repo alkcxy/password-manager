@@ -16,4 +16,5 @@ Docker*
 README.rdoc
 extension/
 docs/
+public/assets
 public/packs

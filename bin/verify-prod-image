@@ -1,0 +1,76 @@
+#!/bin/bash
+set -u
+
+IMAGE="${1:?Usage: bin/verify-prod-image IMAGE}"
+failures=0
+
+pass() {
+  printf 'PASS %s\n' "$1"
+}
+
+fail() {
+  printf 'FAIL %s\n' "$1"
+  failures=$((failures + 1))
+}
+
+run_check() {
+  local description="$1"
+  local script="$2"
+  shift 2
+  if docker run --rm --read-only --network none --entrypoint /bin/sh "$IMAGE" -c "$script" sh "$@" >/dev/null 2>&1; then
+    pass "$description"
+  else
+    fail "$description"
+  fi
+}
+
+check_absent() {
+  run_check "absent $1" 'test ! -e "$1"' "$1"
+}
+
+check_present() {
+  run_check "present $1" 'test -e "$1"' "$1"
+}
+
+check_package_absent() {
+  run_check "package absent $1" '! dpkg -s "$1" >/dev/null 2>&1' "$1"
+}
+
+check_package_present() {
+  run_check "package present $1" 'dpkg -s "$1" >/dev/null 2>&1' "$1"
+}
+
+check_absent /usr/local/bundle/cache
+check_absent /password-manager/tmp/cache
+check_absent /password-manager/public/packs
+check_present /usr/local/bundle/gems
+check_present /password-manager/public/assets
+check_present /password-manager/entrypoint.prod.sh
+check_present /password-manager/config/boot.rb
+check_package_absent libyaml-dev
+check_package_present libyaml-0-2
+
+if history=$(docker history --no-trunc --format '{{.CreatedBy}}' "$IMAGE" 2>&1); then
+  if printf '%s' "$history" | grep -q 'build-essential'; then
+    fail 'history contains build-essential'
+  else
+    pass 'history omits build-essential'
+  fi
+else
+  fail "history unreadable: $history"
+fi
+
+run_check 'development/test gems absent' '! find /usr/local/bundle/gems -maxdepth 1 -type d \( -name "debug-*" -o -name "byebug-*" -o -name "selenium-webdriver-*" -o -name "web-console-*" \) -print -quit | grep -q .'
+
+if size=$(docker image inspect "$IMAGE" --format '{{.Size}}' 2>&1); then
+  printf 'SIZE bytes=%s\n' "$size"
+else
+  fail "size unreadable: $size"
+fi
+
+if [ "$failures" -gt 0 ]; then
+  printf 'RESULT: %s checks failed\n' "$failures"
+  exit 1
+fi
+
+printf 'RESULT: all checks passed\n'
