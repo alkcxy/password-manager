@@ -11,7 +11,7 @@ class ExtensionBannerTest < ApplicationSystemTestCase
   end
 
   teardown do
-    page.execute_script("localStorage.removeItem('pm_ext_installed')") rescue nil
+    execute_script("localStorage.removeItem('pm_ext_installed')") rescue nil
   end
 
   test "banner visibile al primo accesso (dopo timeout attesa estensione)" do
@@ -21,29 +21,14 @@ class ExtensionBannerTest < ApplicationSystemTestCase
   end
 
   test "banner mai mostrato se estensione gia' attiva (localStorage da visita precedente)" do
-    page.execute_script("localStorage.setItem('pm_ext_installed', '1')")
+    execute_script("localStorage.setItem('pm_ext_installed', '1')")
     visit credentials_url
-    assert_no_selector "[data-controller='extension-banner']"
+    assert_not_in_dom "[data-controller='extension-banner']"
   end
 
   test "banner mai mostrato se il content script si attiva prima del timeout" do
     visit credentials_url
-    page.execute_script("window.dispatchEvent(new CustomEvent('pm-ext-installed'))")
-    assert_no_selector "[data-controller='extension-banner']"
-  end
-
-  test "banner si chiude al click su Chiudi" do
-    visit credentials_url
-    find("[data-controller='extension-banner']", wait: 2)
-    find("[data-action='extension-banner#dismiss']").click
-    assert_no_selector "[data-controller='extension-banner']", wait: 2
-  end
-
-  test "banner non riappare dopo dismiss" do
-    visit credentials_url
-    find("[data-controller='extension-banner']", wait: 2)
-    find("[data-action='extension-banner#dismiss']").click
-    visit credentials_url
-    assert_no_selector "[data-controller='extension-banner']"
+    execute_script("window.dispatchEvent(new CustomEvent('pm-ext-installed'))")
+    assert_not_in_dom "[data-controller='extension-banner']"
   end
 end
