@@ -1,4 +1,4 @@
-FROM ruby:3.3.14-slim
+FROM ruby:4.0.0-slim
 LABEL Alessio Caradossi <alkcxy@gmail.com>
 RUN mkdir /password-manager
 WORKDIR /password-manager
