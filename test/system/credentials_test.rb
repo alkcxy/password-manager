@@ -45,7 +45,7 @@ class CredentialsTest < ApplicationSystemTestCase
   test "destroying a Credential" do
     visit credentials_url
     accept_confirm do
-      find('[aria-label="Cancella"]', match: :first).click
+      find('[aria-label="Cancella"]').click
     end
 
     assert_text "Credential was successfully destroyed"
@@ -58,7 +58,7 @@ class CredentialsTest < ApplicationSystemTestCase
       navigator.clipboard = { writeText: t => { window._clipboard.push(t); return Promise.resolve(); } };
     JS
 
-    find('[aria-label="Copia username"]', match: :first).click
+    find('[aria-label="Copia username"]').click
 
     assert_equal @credential.username, clipboard_value
   end
@@ -69,11 +69,11 @@ class CredentialsTest < ApplicationSystemTestCase
       navigator.clipboard = { writeText: () => Promise.resolve() };
     JS
 
-    btn = find('[aria-label="Copia username"]', match: :first)
+    btn = find('[aria-label="Copia username"]')
     btn.click
-    assert_selector '[aria-label="Copia username"] i.bi-clipboard-check', match: :first
-    assert_no_selector '[aria-label="Copia username"] i.bi-clipboard-check', match: :first, wait: 5
-    assert_selector '[aria-label="Copia username"] i.bi-clipboard', match: :first
+    assert_selector '[aria-label="Copia username"] i.bi-clipboard-check'
+    assert_no_selector '[aria-label="Copia username"] i.bi-clipboard-check', wait: 5
+    assert_selector '[aria-label="Copia username"] i.bi-clipboard'
   end
 
   test "copy password from index writes correct value to clipboard without revealing it" do
@@ -83,8 +83,8 @@ class CredentialsTest < ApplicationSystemTestCase
       navigator.clipboard = { writeText: t => { window._clipboard.push(t); return Promise.resolve(); } };
     JS
 
-    find('[aria-label="Copia password"]', match: :first).click
-    assert_selector '[aria-label="Copia password"] i.bi-clipboard-check', match: :first
+    find('[aria-label="Copia password"]').click
+    assert_selector '[aria-label="Copia password"] i.bi-clipboard-check'
 
     assert_equal "secret", clipboard_value
     assert_no_text "secret"
@@ -139,9 +139,9 @@ class CredentialsTest < ApplicationSystemTestCase
       window.fetch = () => Promise.reject(new Error('network error'))
     JS
 
-    find('[aria-label="Copia password"]', match: :first).click
-    assert_selector '[aria-label="Copia password"] i.bi-x-circle', match: :first
-    assert_no_selector '[aria-label="Copia password"] i.bi-x-circle', match: :first, wait: 5
+    find('[aria-label="Copia password"]').click
+    assert_selector '[aria-label="Copia password"] i.bi-x-circle'
+    assert_no_selector '[aria-label="Copia password"] i.bi-x-circle', wait: 5
   end
 
   test "copy password shows error icon when fetch fails from show view" do
@@ -178,7 +178,7 @@ class CredentialsTest < ApplicationSystemTestCase
       navigator.clipboard = { writeText: t => { window._clipboard.push(t); return Promise.resolve(); } };
     JS
 
-    find('[aria-label="Copia url"]', match: :first).click
+    find('[aria-label="Copia url"]').click
 
     assert_equal @credential.url, clipboard_value
   end
@@ -189,10 +189,10 @@ class CredentialsTest < ApplicationSystemTestCase
       navigator.clipboard = { writeText: () => Promise.resolve() };
     JS
 
-    find('[aria-label="Copia username"]', match: :first).click
-    assert_selector '[aria-label="Copia username"] i.bi-clipboard-check', match: :first
-    assert_no_selector '[aria-label="Copia username"] i.bi-clipboard-check', match: :first, wait: 5
-    assert_selector '[aria-label="Copia username"] i.bi-clipboard', match: :first
+    find('[aria-label="Copia username"]').click
+    assert_selector '[aria-label="Copia username"] i.bi-clipboard-check'
+    assert_no_selector '[aria-label="Copia username"] i.bi-clipboard-check', wait: 5
+    assert_selector '[aria-label="Copia username"] i.bi-clipboard'
   end
 
   test "clicking note button opens popover with note content" do

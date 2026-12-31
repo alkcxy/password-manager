@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Il content script rimuove direttamente l'elemento se l'estensione è installata.
-// Questo controller gestisce solo: dismiss persistente e fallback per localStorage
-// settato da install_marker.js (document_start) o da visita precedente.
+// Removes the banner on persistent dismiss, on localStorage/install markers
+// left by a previous visit, or on the window "pm-ext-installed" event dispatched
+// by the extension content script; otherwise shows it after WAIT_MS.
 const WAIT_MS = 400
 
 export default class extends Controller {

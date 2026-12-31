@@ -45,7 +45,7 @@ class UsersTest < ApplicationSystemTestCase
                          password: "password123", password_confirmation: "password123")
     visit users_url
     accept_confirm do
-      find('[aria-label="Cancella"]', match: :first).click
+      find('[aria-label="Cancella"]').click
     end
 
     assert_text "User was successfully destroyed"

@@ -103,7 +103,7 @@ class ApplicationSystemTestCase < ActiveSupport::TestCase
     end
   end
 
-  def find(css, text: nil, wait: DEFAULT_WAIT, match: nil)
+  def find(css, text: nil, wait: DEFAULT_WAIT)
     wait_for(wait, "Element not found: #{css}") do
       matching_elements(css, text).first
     end
@@ -148,7 +148,7 @@ class ApplicationSystemTestCase < ActiveSupport::TestCase
     assert_not page_text.include?(text), "Text '#{text}' still present"
   end
 
-  def assert_selector(css, text: nil, count: nil, wait: DEFAULT_WAIT, match: nil)
+  def assert_selector(css, text: nil, count: nil, wait: DEFAULT_WAIT)
     wait_for(wait, "Selector '#{css}' not found") do
       elements = matching_elements(css, text)
       count ? elements.size == count : elements.any?
@@ -158,9 +158,14 @@ class ApplicationSystemTestCase < ActiveSupport::TestCase
     assert_equal count, elements.size if count
   end
 
-  def assert_no_selector(css, text: nil, wait: DEFAULT_WAIT, match: nil)
+  def assert_no_selector(css, text: nil, wait: DEFAULT_WAIT)
     wait_for(wait, "Selector '#{css}' still present") { matching_elements(css, text).empty? }
     assert matching_elements(css, text).empty?, "Selector '#{css}' still present"
+  end
+
+  def assert_not_in_dom(css, wait: DEFAULT_WAIT)
+    wait_for(wait, "Element '#{css}' still in DOM") { dom_elements(css).empty? }
+    assert dom_elements(css).empty?, "Element '#{css}' still in DOM"
   end
 
   def within(css, text: nil)
@@ -202,6 +207,12 @@ class ApplicationSystemTestCase < ActiveSupport::TestCase
       retry if attempts < 3
       flunk("No confirmation dialog after #{attempts} attempts")
     end
+  end
+
+  def dom_elements(css)
+    (@scope || @driver).find_elements(css: css)
+  rescue Selenium::WebDriver::Error::StaleElementReferenceError
+    []
   end
 
   def matching_elements(css, text)
